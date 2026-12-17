@@ -318,8 +318,8 @@
       <div class="profile-box" id="profilePreview"></div>
 
       <div class="choices">
-        <button class="btn-secondary" id="rerollBtn">🎲 สุ่มสเปกใหม่</button>
-        <button class="btn-primary" id="startBtn">▶ เริ่มทำงานปีที่ 1 (อายุ 20)</button>
+        <button type="button" class="btn-secondary" id="rerollBtn">🎲 สุ่มสเปกใหม่</button>
+        <button type="button" class="btn-primary" id="startBtn">▶ เริ่มทำงานปีที่ 1 (อายุ 20)</button>
       </div>
     </div>
 
@@ -373,434 +373,436 @@
       <div class="summary-text" id="summaryBox"></div>
 
       <div class="choices">
-        <button class="btn-primary" id="copyBtn">📋 คัดลอกผลลัพธ์ไปแชร์</button>
-        <button class="btn-secondary" id="restartBtn">🔄 สุ่มเริ่มรอบใหม่</button>
+        <button type="button" class="btn-primary" id="copyBtn">📋 คัดลอกผลลัพธ์ไปแชร์</button>
+        <button type="button" class="btn-secondary" id="restartBtn">🔄 สุ่มเริ่มรอบใหม่</button>
       </div>
     </div>
   </div>
 
   <script>
-    const START_AGE = 20;
-    const RETIRE_AGE = 50;
-    const MAX_YEARS = RETIRE_AGE - START_AGE; // 30 ปี
-    const MAX_MISTAKES = 3;
+    (function () {
+      const START_AGE = 20;
+      const RETIRE_AGE = 50;
+      const MAX_YEARS = RETIRE_AGE - START_AGE;
+      const MAX_MISTAKES = 3;
 
-    const COMPANIES = [
-      { name: "สตาร์ทอัพไฟแรง (แต่ไฟไหม้ทุกวัน)", salary: 22000, startMoney: 18000, bossStart: 55, pressureStart: 35 },
-      { name: "บริษัทครอบครัวสุดคลาสสิก", salary: 18500, startMoney: 15000, bossStart: 45, pressureStart: 25 },
-      { name: "องค์กรใหญ่ที่ประชุมมากกว่าทำงาน", salary: 27000, startMoney: 22000, bossStart: 50, pressureStart: 30 },
-      { name: "บริษัทข้ามชาติ เดดไลน์ข้ามคืน", salary: 34000, startMoney: 26000, bossStart: 50, pressureStart: 40 }
-    ];
+      const COMPANIES = [
+        { name: "สตาร์ทอัพไฟแรง (แต่ไฟไหม้ทุกวัน)", salary: 22000, startMoney: 18000, bossStart: 55, pressureStart: 35 },
+        { name: "บริษัทครอบครัวสุดคลาสสิก", salary: 18500, startMoney: 15000, bossStart: 45, pressureStart: 25 },
+        { name: "องค์กรใหญ่ที่ประชุมมากกว่าทำงาน", salary: 27000, startMoney: 22000, bossStart: 50, pressureStart: 30 },
+        { name: "บริษัทข้ามชาติ เดดไลน์ข้ามคืน", salary: 34000, startMoney: 26000, bossStart: 50, pressureStart: 40 }
+      ];
 
-    const TRAITS = [
-      { name: "มีภาระผ่อนส่งประจำ (-฿4,500/ด.)", monthlyObligation: 4500, hpMod: -5, moneyMod: -2000, pressureMod: 10, bossMod: 0 },
-      { name: "ติดกาแฟขั้นรุนแรง (-฿2,200/ด.)", monthlyObligation: 2200, hpMod: -5, moneyMod: -1500, pressureMod: 5, bossMod: 0 },
-      { name: "สายเงียบแต่ส่งงานตรงเวลา", monthlyObligation: 1000, hpMod: 5, moneyMod: 0, pressureMod: -5, bossMod: 10 },
-      { name: "ตัวตึงห้องแชต แต่แบกค่าเลี้ยงสังสรรค์", monthlyObligation: 2500, hpMod: 5, moneyMod: -1500, pressureMod: 8, bossMod: -5 }
-    ];
+      const TRAITS = [
+        { name: "มีภาระผ่อนส่งประจำ (-฿4,500/ด.)", monthlyObligation: 4500, hpMod: -5, moneyMod: -2000, pressureMod: 10, bossMod: 0 },
+        { name: "ติดกาแฟขั้นรุนแรง (-฿2,200/ด.)", monthlyObligation: 2200, hpMod: -5, moneyMod: -1500, pressureMod: 5, bossMod: 0 },
+        { name: "สายเงียบแต่ส่งงานตรงเวลา", monthlyObligation: 1000, hpMod: 5, moneyMod: 0, pressureMod: -5, bossMod: 10 },
+        { name: "ตัวตึงห้องแชต แต่แบกค่าเลี้ยงสังสรรค์", monthlyObligation: 2500, hpMod: 5, moneyMod: -1500, pressureMod: 8, bossMod: -5 }
+      ];
 
-    const BOSSES = [
-      "บอสสายทักตอน 17:58 น. ว่า 'ว่างคุยแป๊บนึงไหม'",
-      "บอสสายสั่งงานด้วยเสียง 3 นาทีในแชต",
-      "บอสสายใจดี แต่ลืมบอกสโคปงานจนแก้ใหม่ทั้งไฟล์",
-      "บอสสายกดดันตัวเลขรายสัปดาห์"
-    ];
+      const BOSSES = [
+        "บอสสายทักตอน 17:58 น. ว่า 'ว่างคุยแป๊บนึงไหม'",
+        "บอสสายสั่งงานด้วยเสียง 3 นาทีในแชต",
+        "บอสสายใจดี แต่ลืมบอกสโคปงานจนแก้ใหม่ทั้งไฟล์",
+        "บอสสายกดดันตัวเลขรายสัปดาห์"
+      ];
 
-    const EVENTS = [
-      {
-        cat: "เวลาเลิกงาน",
-        highRisk: true,
-        title: "17:58 น. บอสทักมาว่า 'ยังอยู่ไหม ขออัปเดตด่วน'",
-        desc: "รถติดหน้าออฟฟิศกำลังพีค แต่บอสขอแก้สไลด์ก่อน 19:30 น. ไม่เช่นนั้นโดนเรียกคุยเช้าวันพรุ่งนี้",
-        choices: [
-          {
-            text: "ทำต่อทันที + ลุ้นโบนัสแก้ด่วน (อาจโดนหักค่าแท็กซี่)",
-            roll: true,
-            win: { money: 25000, hp: -10, pressure: 4, boss: 12, note: "แก้ทันใจบอส แถมได้โบนัสพิเศษปลายปี!" },
-            fail: { money: -8000, hp: -16, pressure: 14, boss: -6, mistake: 1, note: "ทำพลาดจนโดนตำหนิ ควักค่าแท็กซี่เองและได้ใบเตือน" }
-          },
-          {
-            text: "ขอส่งร่างแรกก่อนแล้วนัดสรุปพรุ่งนี้เช้า",
-            money: -2500, hp: 2, pressure: 6, boss: -4,
-            note: "ประคองตัวได้ แต่แรงกดดันยังค้าง"
-          },
-          {
-            text: "ปิดแจ้งเตือนแล้วกลับบ้านทันที",
-            money: 0, hp: 8, pressure: 12, boss: -16, mistake: 1,
-            note: "ได้พักผ่อน แต่บอสออกใบเตือนเรื่องความรับผิดชอบ"
-          }
-        ]
-      },
-      {
-        cat: "ภาระค่าใช้จ่าย & วิกฤตเงิน",
-        highRisk: true,
-        title: "ค่าเช่า/ค่าบ้าน + บิลรายปี + ซองเพื่อนร่วมงาน",
-        desc: "ใบแจ้งหนี้ก้อนใหญ่มาพร้อมกัน แถมมีซองงานแต่ง/งานบวชวางอยู่บนโต๊ะ",
-        choices: [
-          {
-            text: "จ่ายครบทุกยอดรวดเดียว (-฿22,000)",
-            money: -22000, hp: -4, pressure: -6, boss: 2,
-            note: "เคลียร์ภาระหมดจด แต่กระเป๋าเบาหวิว"
-          },
-          {
-            text: "จ่ายเฉพาะบิลจำเป็น (-฿12,000)",
-            money: -12000, hp: -2, pressure: 8, boss: 0,
-            note: "ประคองตัวได้ แต่เกรงใจเพื่อนจนเครียด"
-          },
-          {
-            text: "รูดบัตร/ยืมสำรองไปก่อน (-฿4,000 แต่ดอกเบี้ยและแรงกดดันพุ่ง)",
-            money: -4000, hp: -6, pressure: 16, boss: 0,
-            note: "รอดเฉพาะหน้า แต่ภาระและแรงกดดันถาโถม"
-          }
-        ]
-      },
-      {
-        cat: "งานกลุ่ม & การประชุม",
-        highRisk: false,
-        title: "ประชุม 2 ชั่วโมงที่สรุปใน 3 บรรทัดได้",
-        desc: "ทุกคนวนเรื่องเดิมซ้ำไปมา และบอสหันมาถามความเห็นคุณกลางวง",
-        choices: [
-          {
-            text: "อาสาสรุปแผนและรับผิดชอบไทม์ไลน์เอง",
-            money: -3000, hp: -10, pressure: 10, boss: 12,
-            note: "คว้าใจบอสได้ แต่แบกงานหนักขึ้น"
-          },
-          {
-            text: "เสนอทางเลือกที่ปลอดภัยแต่ไม่เด่น",
-            money: 0, hp: -4, pressure: 4, boss: 3,
-            note: "ประคองตัวได้กลาง ๆ แบบไม่เจ็บตัวมาก"
-          },
-          {
-            text: "เผลอหลุดปากแย้งกลางที่ประชุมแบบแรง ๆ",
-            money: 0, hp: 5, pressure: 14, boss: -15, mistake: 1,
-            note: "ระบายความอัดอั้นได้ แต่โดนเพ่งเล็งและรับใบเตือน"
-          }
-        ]
-      },
-      {
-        cat: "สวัสดิการ & บทลงโทษ",
-        highRisk: true,
-        title: "ตรวจ KPI ประจำปี — ผลงานต่ำกว่าเป้าเล็กน้อย",
-        desc: "ระบบแจ้งว่าตัวเลขบางส่วนไม่ถึงเกณฑ์ อาจโดนใบเตือนหรือถูกพิจารณาให้ออกหากพลาดซ้ำ",
-        choices: [
-          {
-            text: "ยอมรับผลและลงขันกู้สถานการณ์ทีม (-฿10,000)",
-            money: -10000, hp: -6, pressure: 4, boss: 8,
-            note: "เสียเงินก้อนแต่ช่วยกู้ความเชื่อมั่นกลับมาได้"
-          },
-          {
-            text: "ลุยทำโอทีแก้ตัวเต็มที่ (ลุ้นผลประเมิน)",
-            roll: true,
-            win: { money: 18000, hp: -10, pressure: -8, boss: 12, note: "พลิกตัวเลขกลับมาทันเวลา แบบเฉียดฉิว!" },
-            fail: { money: -6000, hp: -14, pressure: 16, boss: -12, mistake: 1, note: "เหนื่อยฟรี แถมโดนออกใบเตือนเรื่อง KPI" }
-          },
-          {
-            text: "ปล่อยตามน้ำ ไม่แก้ตัวเพิ่ม",
-            money: 0, hp: 4, pressure: 12, boss: -14, mistake: 1,
-            note: "ไม่เสียแรงเพิ่ม แต่โดนใบเตือนทันที"
-          }
-        ]
-      },
-      {
-        cat: "วิกฤตระบบ & อุปกรณ์",
-        highRisk: true,
-        title: "เผลอกดส่งไฟล์ผิด / ลืมสำรองข้อมูลก่อนส่งลูกค้า",
-        desc: "ลูกค้าทักมาทวงกลางแชตรวม ฝ่ายบริหารกำลังรอคำอธิบาย",
-        choices: [
-          {
-            text: "จ่ายเงินจ้างแก้ด่วนให้จบในวันเดียว (-฿15,000)",
-            money: -15000, hp: -8, pressure: 6, boss: 8,
-            note: "รอดพ้นวิกฤตมาได้ แต่เงินเก็บสะเทือนหนัก"
-          },
-          {
-            text: "ปั่นแก้เองทั้งคืน (ลุ้นไม่โดนใบเตือน)",
-            roll: true,
-            win: { money: 0, hp: -14, pressure: 4, boss: 6, note: "แก้ไฟล์เสร็จทันเส้นตาย รอดใบเตือนหวุดหวิด!" },
-            fail: { money: -5000, hp: -16, pressure: 16, boss: -16, mistake: 1, note: "ส่งไม่ทัน ลูกค้าตำหนิ โดนใบเตือนเต็ม ๆ" }
-          },
-          {
-            text: "ปัดความรับผิดชอบไปให้ทีมอื่น",
-            money: 0, hp: 2, pressure: 18, boss: -20, mistake: 1,
-            note: "บอสจับได้ทันที เสียความไว้ใจหนักและโดนใบเตือน"
-          }
-        ]
-      },
-      {
-        cat: "แรงกดดันองค์กร",
-        highRisk: true,
-        title: "ข่าวลือปรับโครงสร้าง + ลดงบแผนก",
-        desc: "วงในกระซิบว่าปีนี้จะมีการคัดคนที่มีประวัติผิดพลาดหรือผลงานต่ำออกก่อน",
-        choices: [
-          {
-            text: "รับงานเพิ่มพิสูจน์ผลงาน + จ่ายค่าอบรม/อัปสกิล (-฿9,000)",
-            money: -9000, hp: -10, pressure: 8, boss: 12,
-            note: "เพิ่มแต้มต่อให้อยู่รอด แต่เสียเงินและเหนื่อยล้า"
-          },
-          {
-            text: "เก็บเงินสดสำรองไว้แน่น ๆ แล้วลดค่าใช้จ่าย",
-            money: 8000, hp: -4, pressure: 10, boss: 0,
-            note: "กันเงินสำรองได้ แต่บรรยากาศรอบตัวกดดันขึ้น"
-          },
-          {
-            text: "จับกลุ่มเม้าท์วิเคราะห์ข่าวลือทั้งวัน",
-            money: 0, hp: 6, pressure: 14, boss: -10,
-            note: "คลายเครียดชั่วคราว แต่ความเสี่ยงโดนเพ่งเล็งสูงขึ้น"
-          }
-        ]
-      }
-    ];
+      const EVENTS = [
+        {
+          cat: "เวลาเลิกงาน",
+          highRisk: true,
+          title: "17:58 น. บอสทักมาว่า 'ยังอยู่ไหม ขออัปเดตด่วน'",
+          desc: "รถติดหน้าออฟฟิศกำลังพีค แต่บอสขอแก้สไลด์ก่อน 19:30 น. ไม่เช่นนั้นโดนเรียกคุยเช้าวันพรุ่งนี้",
+          choices: [
+            {
+              text: "ทำต่อทันที + ลุ้นโบนัสแก้ด่วน (อาจโดนหักค่าแท็กซี่)",
+              roll: true,
+              win: { money: 25000, hp: -10, pressure: 4, boss: 12, note: "แก้ทันใจบอส แถมได้โบนัสพิเศษปลายปี!" },
+              fail: { money: -8000, hp: -16, pressure: 14, boss: -6, mistake: 1, note: "ทำพลาดจนโดนตำหนิ ควักค่าแท็กซี่เองและได้ใบเตือน" }
+            },
+            {
+              text: "ขอส่งร่างแรกก่อนแล้วนัดสรุปพรุ่งนี้เช้า",
+              money: -2500, hp: 2, pressure: 6, boss: -4,
+              note: "ประคองตัวได้ แต่แรงกดดันยังค้าง"
+            },
+            {
+              text: "ปิดแจ้งเตือนแล้วกลับบ้านทันที",
+              money: 0, hp: 8, pressure: 12, boss: -16, mistake: 1,
+              note: "ได้พักผ่อน แต่บอสออกใบเตือนเรื่องความรับผิดชอบ"
+            }
+          ]
+        },
+        {
+          cat: "ภาระค่าใช้จ่าย & วิกฤตเงิน",
+          highRisk: true,
+          title: "ค่าเช่า/ค่าบ้าน + บิลรายปี + ซองเพื่อนร่วมงาน",
+          desc: "ใบแจ้งหนี้ก้อนใหญ่มาพร้อมกัน แถมมีซองงานแต่ง/งานบวชวางอยู่บนโต๊ะ",
+          choices: [
+            {
+              text: "จ่ายครบทุกยอดรวดเดียว (-฿22,000)",
+              money: -22000, hp: -4, pressure: -6, boss: 2,
+              note: "เคลียร์ภาระหมดจด แต่กระเป๋าเบาหวิว"
+            },
+            {
+              text: "จ่ายเฉพาะบิลจำเป็น (-฿12,000)",
+              money: -12000, hp: -2, pressure: 8, boss: 0,
+              note: "ประคองตัวได้ แต่เกรงใจเพื่อนจนเครียด"
+            },
+            {
+              text: "รูดบัตร/ยืมสำรองไปก่อน (-฿4,000 แต่ดอกเบี้ยและแรงกดดันพุ่ง)",
+              money: -4000, hp: -6, pressure: 16, boss: 0,
+              note: "รอดเฉพาะหน้า แต่ภาระและแรงกดดันถาโถม"
+            }
+          ]
+        },
+        {
+          cat: "งานกลุ่ม & การประชุม",
+          highRisk: false,
+          title: "ประชุม 2 ชั่วโมงที่สรุปใน 3 บรรทัดได้",
+          desc: "ทุกคนวนเรื่องเดิมซ้ำไปมา และบอสหันมาถามความเห็นคุณกลางวง",
+          choices: [
+            {
+              text: "อาสาสรุปแผนและรับผิดชอบไทม์ไลน์เอง",
+              money: -3000, hp: -10, pressure: 10, boss: 12,
+              note: "คว้าใจบอสได้ แต่แบกงานหนักขึ้น"
+            },
+            {
+              text: "เสนอทางเลือกที่ปลอดภัยแต่ไม่เด่น",
+              money: 0, hp: -4, pressure: 4, boss: 3,
+              note: "ประคองตัวได้กลาง ๆ แบบไม่เจ็บตัวมาก"
+            },
+            {
+              text: "เผลอหลุดปากแย้งกลางที่ประชุมแบบแรง ๆ",
+              money: 0, hp: 5, pressure: 14, boss: -15, mistake: 1,
+              note: "ระบายความอัดอั้นได้ แต่โดนเพ่งเล็งและรับใบเตือน"
+            }
+          ]
+        },
+        {
+          cat: "สวัสดิการ & บทลงโทษ",
+          highRisk: true,
+          title: "ตรวจ KPI ประจำปี — ผลงานต่ำกว่าเป้าเล็กน้อย",
+          desc: "ระบบแจ้งว่าตัวเลขบางส่วนไม่ถึงเกณฑ์ อาจโดนใบเตือนหรือถูกพิจารณาให้ออกหากพลาดซ้ำ",
+          choices: [
+            {
+              text: "ยอมรับผลและลงขันกู้สถานการณ์ทีม (-฿10,000)",
+              money: -10000, hp: -6, pressure: 4, boss: 8,
+              note: "เสียเงินก้อนแต่ช่วยกู้ความเชื่อมั่นกลับมาได้"
+            },
+            {
+              text: "ลุยทำโอทีแก้ตัวเต็มที่ (ลุ้นผลประเมิน)",
+              roll: true,
+              win: { money: 18000, hp: -10, pressure: -8, boss: 12, note: "พลิกตัวเลขกลับมาทันเวลา แบบเฉียดฉิว!" },
+              fail: { money: -6000, hp: -14, pressure: 16, boss: -12, mistake: 1, note: "เหนื่อยฟรี แถมโดนออกใบเตือนเรื่อง KPI" }
+            },
+            {
+              text: "ปล่อยตามน้ำ ไม่แก้ตัวเพิ่ม",
+              money: 0, hp: 4, pressure: 12, boss: -14, mistake: 1,
+              note: "ไม่เสียแรงเพิ่ม แต่โดนใบเตือนทันที"
+            }
+          ]
+        },
+        {
+          cat: "วิกฤตระบบ & อุปกรณ์",
+          highRisk: true,
+          title: "เผลอกดส่งไฟล์ผิด / ลืมสำรองข้อมูลก่อนส่งลูกค้า",
+          desc: "ลูกค้าทักมาทวงกลางแชตรวม ฝ่ายบริหารกำลังรอคำอธิบาย",
+          choices: [
+            {
+              text: "จ่ายเงินจ้างแก้ด่วนให้จบในวันเดียว (-฿15,000)",
+              money: -15000, hp: -8, pressure: 6, boss: 8,
+              note: "รอดพ้นวิกฤตมาได้ แต่เงินเก็บสะเทือนหนัก"
+            },
+            {
+              text: "ปั่นแก้เองทั้งคืน (ลุ้นไม่โดนใบเตือน)",
+              roll: true,
+              win: { money: 0, hp: -14, pressure: 4, boss: 6, note: "แก้ไฟล์เสร็จทันเส้นตาย รอดใบเตือนหวุดหวิด!" },
+              fail: { money: -5000, hp: -16, pressure: 16, boss: -16, mistake: 1, note: "ส่งไม่ทัน ลูกค้าตำหนิ โดนใบเตือนเต็ม ๆ" }
+            },
+            {
+              text: "ปัดความรับผิดชอบไปให้ทีมอื่น",
+              money: 0, hp: 2, pressure: 18, boss: -20, mistake: 1,
+              note: "บอสจับได้ทันที เสียความไว้ใจหนักและโดนใบเตือน"
+            }
+          ]
+        },
+        {
+          cat: "แรงกดดันองค์กร",
+          highRisk: true,
+          title: "ข่าวลือปรับโครงสร้าง + ลดงบแผนก",
+          desc: "วงในกระซิบว่าปีนี้จะมีการคัดคนที่มีประวัติผิดพลาดหรือผลงานต่ำออกก่อน",
+          choices: [
+            {
+              text: "รับงานเพิ่มพิสูจน์ผลงาน + จ่ายค่าอบรม/อัปสกิล (-฿9,000)",
+              money: -9000, hp: -10, pressure: 8, boss: 12,
+              note: "เพิ่มแต้มต่อให้อยู่รอด แต่เสียเงินและเหนื่อยล้า"
+            },
+            {
+              text: "เก็บเงินสดสำรองไว้แน่น ๆ แล้วลดค่าใช้จ่าย",
+              money: 8000, hp: -4, pressure: 10, boss: 0,
+              note: "กันเงินสำรองได้ แต่บรรยากาศรอบตัวกดดันขึ้น"
+            },
+            {
+              text: "จับกลุ่มเม้าท์วิเคราะห์ข่าวลือทั้งวัน",
+              money: 0, hp: 6, pressure: 14, boss: -10,
+              note: "คลายเครียดชั่วคราว แต่ความเสี่ยงโดนเพ่งเล็งสูงขึ้น"
+            }
+          ]
+        }
+      ];
 
-    let state = {
-      year: 1,
-      company: null,
-      trait: null,
-      boss: "",
-      rarity: "1 ใน 100",
-      money: 0,
-      hp: 100,
-      pressure: 25,
-      bossTrust: 50,
-      mistakes: 0,
-      history: []
-    };
+      let state = {
+        year: 1,
+        company: null,
+        trait: null,
+        boss: "",
+        rarity: "1 ใน 100",
+        money: 0,
+        hp: 100,
+        pressure: 25,
+        bossTrust: 50,
+        mistakes: 0,
+        history: []
+      };
 
-    const el = (id) => document.getElementById(id);
+      const el = (id) => document.getElementById(id);
 
-    function pickRandom(arr) {
-      return arr[Math.floor(Math.random() * arr.length)];
-    }
-
-    function clamp(val, min, max) {
-      return Math.max(min, Math.min(max, val));
-    }
-
-    function getCurrentAge() {
-      return START_AGE + (state.year - 1);
-    }
-
-    function rollProfile() {
-      const company = pickRandom(COMPANIES);
-      const trait = pickRandom(TRAITS);
-      const boss = pickRandom(BOSSES);
-      const rarities = ["1 ใน 100", "1 ใน 500 (แรร์)", "1 ใน 1,000 (หัวกะทิ)", "สายรอดปาฏิหาริย์"];
-      const rarity = pickRandom(rarities);
-
-      state.company = company;
-      state.trait = trait;
-      state.boss = boss;
-      state.rarity = rarity;
-      state.money = company.startMoney + trait.moneyMod;
-      state.hp = clamp(100 + trait.hpMod, 15, 100);
-      state.pressure = clamp(company.pressureStart + trait.pressureMod, 0, 100);
-      state.bossTrust = clamp(company.bossStart + trait.bossMod, 0, 100);
-      state.year = 1;
-      state.mistakes = 0;
-      state.history = [];
-
-      el("rarityBadge").textContent = rarity;
-      el("monthLabel").textContent = "เริ่มงานอายุ 20 • เป้าหมายอายุ 50";
-      el("profilePreview").innerHTML = `
-        <div class="profile-row"><strong>🏢 บริษัท:</strong> ${company.name} (ฐาน ฿${company.salary.toLocaleString()}/ด.)</div>
-        <div class="profile-row"><strong>✨ สเปก/ภาระ:</strong> ${trait.name}</div>
-        <div class="profile-row"><strong>👔 หัวหน้า:</strong> ${boss}</div>
-        <div class="profile-row"><strong>💰 เงินตั้งต้น:</strong> ฿${state.money.toLocaleString()} | <strong>🔥 แรงกดดันเริ่ม:</strong> ${state.pressure}</div>
-      `;
-    }
-
-    function renderStatusStrip() {
-      const pills = [];
-      if (state.mistakes > 0) pills.push({ text: `⚠️ ใบเตือน/ทำผิด ${state.mistakes}/${MAX_MISTAKES}`, cls: "" });
-      if (state.money < 5000) pills.push({ text: "💸 เงินตึงมือขั้นสุด", cls: "" });
-      if (state.pressure >= 70) pills.push({ text: "🔥 แรงกดดันสูงมาก (HP ไหลทุกปี)", cls: "" });
-      else if (state.pressure >= 45) pills.push({ text: "⚡ แรงกดดันเริ่มตึง", cls: "warn" });
-      if (state.hp <= 30) pills.push({ text: "🧠 ใกล้ Burnout", cls: "" });
-      if (state.bossTrust <= 25) pills.push({ text: "🚨 บอสเตรียมไล่ออก", cls: "" });
-      if (pills.length === 0) pills.push({ text: "✅ สถานะยังพอประคองได้", cls: "ok" });
-
-      el("statusStrip").innerHTML = pills
-        .map((p) => `<span class="status-pill ${p.cls}">${p.text}</span>`)
-        .join("");
-    }
-
-    function updateStatsUI() {
-      const age = getCurrentAge();
-      const progressPct = clamp(((state.year - 1) / MAX_YEARS) * 100, 0, 100);
-
-      el("monthLabel").textContent = `ปีที่ ${state.year} • อายุ ${age} / ${RETIRE_AGE} ปี`;
-      el("careerYearLabel").textContent = `การทำงานปีที่ ${state.year}`;
-      el("careerAgeLabel").textContent = `อายุ ${age} / ${RETIRE_AGE} ปี`;
-      el("careerProgress").style.width = `${progressPct}%`;
-
-      el("statMoney").textContent = `฿${state.money.toLocaleString()}`;
-      el("statHp").textContent = `${state.hp}`;
-      el("statPressure").textContent = `${state.pressure}`;
-      el("statBoss").textContent = `${state.bossTrust}`;
-
-      el("moneyBox").classList.toggle("danger", state.money < 5000);
-      el("hpBox").classList.toggle("danger", state.hp <= 30);
-      el("pressureBox").classList.toggle("danger", state.pressure >= 70);
-      el("bossBox").classList.toggle("danger", state.bossTrust <= 25);
-
-      renderStatusStrip();
-    }
-
-    function renderEvent() {
-      if (
-        state.hp <= 0 ||
-        state.money < 0 ||
-        state.pressure >= 100 ||
-        state.mistakes >= MAX_MISTAKES ||
-        state.bossTrust <= 0 ||
-        state.year > MAX_YEARS
-      ) {
-        showEnding();
-        return;
+      function pickRandom(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
       }
 
-      updateStatsUI();
-      const ev = pickRandom(EVENTS);
-      const tagEl = el("eventCategory");
-      tagEl.textContent = `ปีที่ ${state.year} (อายุ ${getCurrentAge()}) • ${ev.cat}`;
-      tagEl.classList.toggle("high-risk", Boolean(ev.highRisk));
-
-      el("eventTitle").textContent = ev.title;
-      el("eventDesc").textContent = ev.desc;
-
-      const container = el("choicesContainer");
-      container.innerHTML = "";
-
-      ev.choices.forEach((ch) => {
-        const btn = document.createElement("button");
-        btn.className = "btn-choice";
-        btn.textContent = ch.text;
-        btn.addEventListener("click", () => selectChoice(ch));
-        container.appendChild(btn);
-      });
-    }
-
-    function selectChoice(ch) {
-      let outcome = ch;
-      let rolledLabel = "";
-
-      if (ch.roll) {
-        const successChance = clamp(0.62 - state.pressure * 0.0035, 0.2, 0.7);
-        const passed = Math.random() < successChance;
-        outcome = passed ? ch.win : ch.fail;
-        rolledLabel = passed ? " [ลุ้นสำเร็จ]" : " [พลาดเป้า]";
+      function clamp(val, min, max) {
+        return Math.max(min, Math.min(max, val));
       }
 
-      // เงินคงเหลือสุทธิต่อปี (คำนวณแบบกระชับเพื่อให้เล่นจบได้ถึงอายุ 50)
-      const yearlyIncome = state.company.salary * 12;
-      const yearlyLivingCost = Math.round(yearlyIncome * 0.58) + state.trait.monthlyObligation * 12;
-      const netCashFlow = Math.round((yearlyIncome - yearlyLivingCost) * 0.35) + (outcome.money || 0);
-
-      const pressureDrain = state.pressure >= 70 ? -8 : state.pressure >= 45 ? -3 : 0;
-
-      state.money = state.money + netCashFlow;
-      state.pressure = clamp(state.pressure + (outcome.pressure || 0), 0, 100);
-      state.hp = clamp(state.hp + (outcome.hp || 0) + pressureDrain, 0, 100);
-      state.bossTrust = clamp(state.bossTrust + (outcome.boss || 0), 0, 100);
-      state.mistakes += outcome.mistake || 0;
-
-      const signCash = netCashFlow >= 0 ? `+฿${netCashFlow.toLocaleString()}` : `-฿${Math.abs(netCashFlow).toLocaleString()}`;
-      const isBad = netCashFlow < 0 || (outcome.mistake || 0) > 0 || (outcome.pressure || 0) >= 12 || pressureDrain < 0;
-
-      const logEl = el("lastEffect");
-      logEl.classList.toggle("alert", isBad);
-      const mistakeNote = outcome.mistake ? ` | โดนใบเตือน (${state.mistakes}/${MAX_MISTAKES})` : "";
-      logEl.textContent = `${outcome.note}${rolledLabel} | เงินสุทธิปีนี้: ${signCash}${mistakeNote}`;
-
-      state.history.push(`ปีที่ ${state.year} (อายุ ${getCurrentAge()}): ${outcome.note}`);
-      state.year += 1;
-      renderEvent();
-    }
-
-    function showEnding() {
-      el("gameScreen").classList.add("hidden");
-      el("endScreen").classList.remove("hidden");
-
-      const yearsWorked = Math.min(state.year - 1, MAX_YEARS);
-      const endAge = START_AGE + yearsWorked;
-      el("monthLabel").textContent = `สิ้นสุดที่อายุ ${endAge} ปี`;
-
-      let tag = "ใบสรุปชีวิตการทำงาน";
-      let title = "มนุษย์เงินเดือนผู้ประคองตัวรอด";
-      let desc = "เดินทางสายการทำงานจนครบกำหนดอย่างมีทั้งรอยยิ้มและบทเรียน";
-
-      if (state.mistakes >= MAX_MISTAKES || state.bossTrust <= 0) {
-        tag = "ใบแจ้งพ้นสภาพพนักงาน";
-        title = "โดนไล่ออกเพราะทำผิดพลาดสะสม";
-        desc = state.mistakes >= MAX_MISTAKES
-          ? `คุณได้รับใบเตือนครบ ${MAX_MISTAKES} ครั้ง จึงถูกเชิญออกตอนอายุ ${endAge} ปี`
-          : `ความไว้ใจของบอสเหลือ 0 จึงถูกเชิญออกตอนอายุ ${endAge} ปี`;
-      } else if (state.money < 0) {
-        tag = "วิกฤตการเงิน";
-        title = "ถังแตกกลางทาง เงินติดลบไม่ไหว";
-        desc = `เงินเก็บไม่พอรับมือรายจ่ายและแรงกดดันตอนอายุ ${endAge} ปี`;
-      } else if (state.pressure >= 100) {
-        tag = "แรงกดดันเกินขีดจำกัด";
-        title = "ระเบิดแรงกดดันจนทนไม่ไหว";
-        desc = `ความเครียดสะสมแตะ 100 จนต้องขอถอยออกมาก่อนตอนอายุ ${endAge} ปี`;
-      } else if (state.hp <= 0) {
-        tag = "Burnout ขั้นสุด";
-        title = "พลังงานหมดเกลี้ยง ขอพักยาว ๆ";
-        desc = `ร่างกายและหัวใจขอพักหลังรับมือกับงานหนักจนถึงอายุ ${endAge} ปี`;
-      } else if (state.year > MAX_YEARS) {
-        tag = "เกษียณอายุ 50 ปีสำเร็จ!";
-        title = state.money >= 250000
-          ? "ตำนานวัย 50 เกษียณอย่างมั่งคั่ง"
-          : "รอดถึงวัย 50 ปีแบบมีศักดิ์ศรี";
-        desc = "คุณเอาตัวรอดผ่านทุกวิกฤตตลอด 30 ปีการทำงานจนครบอายุ 50 ปี!";
+      function getCurrentAge() {
+        return START_AGE + (state.year - 1);
       }
 
-      el("endTag").textContent = tag;
-      el("endingTitle").textContent = title;
-      el("endingDesc").textContent = desc;
+      function rollProfile() {
+        const company = pickRandom(COMPANIES);
+        const trait = pickRandom(TRAITS);
+        const boss = pickRandom(BOSSES);
+        const rarities = ["1 ใน 100", "1 ใน 500 (แรร์)", "1 ใน 1,000 (หัวกะทิ)", "สายรอดปาฏิหาริย์"];
+        const rarity = pickRandom(rarities);
 
-      const summary = [
-        `ฉายา: ${title}`,
-        `สเปก: ${state.rarity} | ${state.company.name}`,
-        `ทำงานได้: ${yearsWorked} / ${MAX_YEARS} ปี (อายุ ${START_AGE} → ${endAge} ปี)`,
-        `เงินคงเหลือ: ฿${state.money.toLocaleString()} | HP: ${state.hp} | แรงกดดัน: ${state.pressure} | ไว้ใจบอส: ${state.bossTrust} | ใบเตือน: ${state.mistakes}/${MAX_MISTAKES}`
-      ].join("
+        state.company = company;
+        state.trait = trait;
+        state.boss = boss;
+        state.rarity = rarity;
+        state.money = company.startMoney + trait.moneyMod;
+        state.hp = clamp(100 + trait.hpMod, 15, 100);
+        state.pressure = clamp(company.pressureStart + trait.pressureMod, 0, 100);
+        state.bossTrust = clamp(company.bossStart + trait.bossMod, 0, 100);
+        state.year = 1;
+        state.mistakes = 0;
+        state.history = [];
+
+        el("rarityBadge").textContent = rarity;
+        el("monthLabel").textContent = "เริ่มงานอายุ 20 • เป้าหมายอายุ 50";
+        el("profilePreview").innerHTML = `
+          <div class="profile-row"><strong>🏢 บริษัท:</strong> ${company.name} (ฐาน ฿${company.salary.toLocaleString()}/ด.)</div>
+          <div class="profile-row"><strong>✨ สเปก/ภาระ:</strong> ${trait.name}</div>
+          <div class="profile-row"><strong>👔 หัวหน้า:</strong> ${boss}</div>
+          <div class="profile-row"><strong>💰 เงินตั้งต้น:</strong> ฿${state.money.toLocaleString()} | <strong>🔥 แรงกดดันเริ่ม:</strong> ${state.pressure}</div>
+        `;
+      }
+
+      function renderStatusStrip() {
+        const pills = [];
+        if (state.mistakes > 0) pills.push({ text: `⚠️ ใบเตือน/ทำผิด ${state.mistakes}/${MAX_MISTAKES}`, cls: "" });
+        if (state.money < 5000) pills.push({ text: "💸 เงินตึงมือขั้นสุด", cls: "" });
+        if (state.pressure >= 70) pills.push({ text: "🔥 แรงกดดันสูงมาก (HP ไหลทุกปี)", cls: "" });
+        else if (state.pressure >= 45) pills.push({ text: "⚡ แรงกดดันเริ่มตึง", cls: "warn" });
+        if (state.hp <= 30) pills.push({ text: "🧠 ใกล้ Burnout", cls: "" });
+        if (state.bossTrust <= 25) pills.push({ text: "🚨 บอสเตรียมไล่ออก", cls: "" });
+        if (pills.length === 0) pills.push({ text: "✅ สถานะยังพอประคองได้", cls: "ok" });
+
+        el("statusStrip").innerHTML = pills
+          .map((p) => `<span class="status-pill ${p.cls}">${p.text}</span>`)
+          .join("");
+      }
+
+      function updateStatsUI() {
+        const age = getCurrentAge();
+        const progressPct = clamp(((state.year - 1) / MAX_YEARS) * 100, 0, 100);
+
+        el("monthLabel").textContent = `ปีที่ ${state.year} • อายุ ${age} / ${RETIRE_AGE} ปี`;
+        el("careerYearLabel").textContent = `การทำงานปีที่ ${state.year}`;
+        el("careerAgeLabel").textContent = `อายุ ${age} / ${RETIRE_AGE} ปี`;
+        el("careerProgress").style.width = `${progressPct}%`;
+
+        el("statMoney").textContent = `฿${state.money.toLocaleString()}`;
+        el("statHp").textContent = `${state.hp}`;
+        el("statPressure").textContent = `${state.pressure}`;
+        el("statBoss").textContent = `${state.bossTrust}`;
+
+        el("moneyBox").classList.toggle("danger", state.money < 5000);
+        el("hpBox").classList.toggle("danger", state.hp <= 30);
+        el("pressureBox").classList.toggle("danger", state.pressure >= 70);
+        el("bossBox").classList.toggle("danger", state.bossTrust <= 25);
+
+        renderStatusStrip();
+      }
+
+      function renderEvent() {
+        if (
+          state.hp <= 0 ||
+          state.money < 0 ||
+          state.pressure >= 100 ||
+          state.mistakes >= MAX_MISTAKES ||
+          state.bossTrust <= 0 ||
+          state.year > MAX_YEARS
+        ) {
+          showEnding();
+          return;
+        }
+
+        updateStatsUI();
+        const ev = pickRandom(EVENTS);
+        const tagEl = el("eventCategory");
+        tagEl.textContent = `ปีที่ ${state.year} (อายุ ${getCurrentAge()}) • ${ev.cat}`;
+        tagEl.classList.toggle("high-risk", Boolean(ev.highRisk));
+
+        el("eventTitle").textContent = ev.title;
+        el("eventDesc").textContent = ev.desc;
+
+        const container = el("choicesContainer");
+        container.innerHTML = "";
+
+        ev.choices.forEach((ch) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn-choice";
+          btn.textContent = ch.text;
+          btn.addEventListener("click", () => selectChoice(ch));
+          container.appendChild(btn);
+        });
+      }
+
+      function selectChoice(ch) {
+        let outcome = ch;
+        let rolledLabel = "";
+
+        if (ch.roll) {
+          const successChance = clamp(0.62 - state.pressure * 0.0035, 0.2, 0.7);
+          const passed = Math.random() < successChance;
+          outcome = passed ? ch.win : ch.fail;
+          rolledLabel = passed ? " [ลุ้นสำเร็จ]" : " [พลาดเป้า]";
+        }
+
+        const yearlyIncome = state.company.salary * 12;
+        const yearlyLivingCost = Math.round(yearlyIncome * 0.58) + state.trait.monthlyObligation * 12;
+        const netCashFlow = Math.round((yearlyIncome - yearlyLivingCost) * 0.35) + (outcome.money || 0);
+
+        const pressureDrain = state.pressure >= 70 ? -8 : state.pressure >= 45 ? -3 : 0;
+
+        state.money = state.money + netCashFlow;
+        state.pressure = clamp(state.pressure + (outcome.pressure || 0), 0, 100);
+        state.hp = clamp(state.hp + (outcome.hp || 0) + pressureDrain, 0, 100);
+        state.bossTrust = clamp(state.bossTrust + (outcome.boss || 0), 0, 100);
+        state.mistakes += outcome.mistake || 0;
+
+        const signCash = netCashFlow >= 0 ? `+฿${netCashFlow.toLocaleString()}` : `-฿${Math.abs(netCashFlow).toLocaleString()}`;
+        const isBad = netCashFlow < 0 || (outcome.mistake || 0) > 0 || (outcome.pressure || 0) >= 12 || pressureDrain < 0;
+
+        const logEl = el("lastEffect");
+        logEl.classList.toggle("alert", isBad);
+        const mistakeNote = outcome.mistake ? ` | โดนใบเตือน (${state.mistakes}/${MAX_MISTAKES})` : "";
+        logEl.textContent = `${outcome.note}${rolledLabel} | เงินสุทธิปีนี้: ${signCash}${mistakeNote}`;
+
+        state.history.push(`ปีที่ ${state.year} (อายุ ${getCurrentAge()}): ${outcome.note}`);
+        state.year += 1;
+        renderEvent();
+      }
+
+      function showEnding() {
+        el("gameScreen").classList.add("hidden");
+        el("endScreen").classList.remove("hidden");
+
+        const yearsWorked = Math.min(state.year - 1, MAX_YEARS);
+        const endAge = START_AGE + yearsWorked;
+        el("monthLabel").textContent = `สิ้นสุดที่อายุ ${endAge} ปี`;
+
+        let tag = "ใบสรุปชีวิตการทำงาน";
+        let title = "มนุษย์เงินเดือนผู้ประคองตัวรอด";
+        let desc = "เดินทางสายการทำงานจนครบกำหนดอย่างมีทั้งรอยยิ้มและบทเรียน";
+
+        if (state.mistakes >= MAX_MISTAKES || state.bossTrust <= 0) {
+          tag = "ใบแจ้งพ้นสภาพพนักงาน";
+          title = "โดนไล่ออกเพราะทำผิดพลาดสะสม";
+          desc = state.mistakes >= MAX_MISTAKES
+            ? `คุณได้รับใบเตือนครบ ${MAX_MISTAKES} ครั้ง จึงถูกเชิญออกตอนอายุ ${endAge} ปี`
+            : `ความไว้ใจของบอสเหลือ 0 จึงถูกเชิญออกตอนอายุ ${endAge} ปี`;
+        } else if (state.money < 0) {
+          tag = "วิกฤตการเงิน";
+          title = "ถังแตกกลางทาง เงินติดลบไม่ไหว";
+          desc = `เงินเก็บไม่พอรับมือรายจ่ายและแรงกดดันตอนอายุ ${endAge} ปี`;
+        } else if (state.pressure >= 100) {
+          tag = "แรงกดดันเกินขีดจำกัด";
+          title = "ระเบิดแรงกดดันจนทนไม่ไหว";
+          desc = `ความเครียดสะสมแตะ 100 จนต้องขอถอยออกมาก่อนตอนอายุ ${endAge} ปี`;
+        } else if (state.hp <= 0) {
+          tag = "Burnout ขั้นสุด";
+          title = "พลังงานหมดเกลี้ยง ขอพักยาว ๆ";
+          desc = `ร่างกายและหัวใจขอพักหลังรับมือกับงานหนักจนถึงอายุ ${endAge} ปี`;
+        } else if (state.year > MAX_YEARS) {
+          tag = "เกษียณอายุ 50 ปีสำเร็จ!";
+          title = state.money >= 250000
+            ? "ตำนานวัย 50 เกษียณอย่างมั่งคั่ง"
+            : "รอดถึงวัย 50 ปีแบบมีศักดิ์ศรี";
+          desc = "คุณเอาตัวรอดผ่านทุกวิกฤตตลอด 30 ปีการทำงานจนครบอายุ 50 ปี!";
+        }
+
+        el("endTag").textContent = tag;
+        el("endingTitle").textContent = title;
+        el("endingDesc").textContent = desc;
+
+        const summary = [
+          `ฉายา: ${title}`,
+          `สเปก: ${state.rarity} | ${state.company.name}`,
+          `ทำงานได้: ${yearsWorked} / ${MAX_YEARS} ปี (อายุ ${START_AGE} → ${endAge} ปี)`,
+          `เงินคงเหลือ: ฿${state.money.toLocaleString()} | HP: ${state.hp} | แรงกดดัน: ${state.pressure} | ไว้ใจบอส: ${state.bossTrust} | ใบเตือน: ${state.mistakes}/${MAX_MISTAKES}`
+        ].join("
 ");
 
-      el("summaryBox").textContent = summary;
-    }
+        el("summaryBox").textContent = summary;
+      }
 
-    function initApp() {
-      el("rerollBtn").addEventListener("click", rollProfile);
-      el("startBtn").addEventListener("click", () => {
-        el("startScreen").classList.add("hidden");
-        el("endScreen").classList.add("hidden");
-        el("gameScreen").classList.remove("hidden");
-        el("lastEffect").classList.remove("alert");
-        el("lastEffect").textContent = "";
-        renderEvent();
-      });
-      el("restartBtn").addEventListener("click", () => {
-        el("endScreen").classList.add("hidden");
-        el("startScreen").classList.remove("hidden");
+      function initApp() {
+        el("rerollBtn").addEventListener("click", rollProfile);
+        el("startBtn").addEventListener("click", () => {
+          el("startScreen").classList.add("hidden");
+          el("endScreen").classList.add("hidden");
+          el("gameScreen").classList.remove("hidden");
+          el("lastEffect").classList.remove("alert");
+          el("lastEffect").textContent = "";
+          renderEvent();
+        });
+        el("restartBtn").addEventListener("click", () => {
+          el("endScreen").classList.add("hidden");
+          el("startScreen").classList.remove("hidden");
+          rollProfile();
+        });
+        el("copyBtn").addEventListener("click", async () => {
+          const text = el("summaryBox").textContent;
+          try {
+            await navigator.clipboard.writeText(text);
+            el("copyBtn").textContent = "✅ คัดลอกผลลัพธ์แล้ว!";
+          } catch {
+            el("copyBtn").textContent = "📋 พร้อมคัดลอกจากกล่องด้านบน";
+          }
+        });
+
         rollProfile();
-      });
-      el("copyBtn").addEventListener("click", async () => {
-        const text = el("summaryBox").textContent;
-        try {
-          await navigator.clipboard.writeText(text);
-          el("copyBtn").textContent = "✅ คัดลอกผลลัพธ์แล้ว!";
-        } catch {
-          el("copyBtn").textContent = "📋 พร้อมคัดลอกจากกล่องด้านบน";
-        }
-      });
+      }
 
-      rollProfile();
-    }
-
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", initApp);
-    } else {
-      initApp();
-    }
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initApp);
+      } else {
+        initApp();
+      }
+    })();
   </script>
 </body>
 </html>
